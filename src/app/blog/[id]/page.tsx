@@ -1,20 +1,20 @@
+"use client";
+
+import { useParams } from "next/navigation";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { format } from "date-fns";
 import { zhCN } from "date-fns/locale";
-import { getArticleById } from "@/data/articles";
+import { getMergedArticleById } from "@/data/localArticles";
 import { CATEGORIES } from "@/types/blog";
 import { ArticleContent } from "./ArticleContent";
 
-export async function generateStaticParams() {
-  const { articles } = await import("@/data/articles");
-  return articles.map((a) => ({ id: a.id }));
-}
+export default function ArticlePage() {
+  const params = useParams();
+  const id = params?.id as string | undefined;
+  const article = id ? getMergedArticleById(id) : undefined;
 
-export default async function ArticlePage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const article = getArticleById(id);
-  if (!article) notFound();
+  if (!id || !article) notFound();
 
   const categoryLabel = CATEGORIES.find((c) => c.slug === article.category)?.label ?? article.category;
 

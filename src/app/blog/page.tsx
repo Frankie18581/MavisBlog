@@ -5,7 +5,7 @@ import { useMemo, useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { zhCN } from "date-fns/locale";
-import { getArticlesByCategory } from "@/data/articles";
+import { getMergedArticlesByCategory } from "@/data/localArticles";
 import { CATEGORIES } from "@/types/blog";
 import type { CategorySlug } from "@/types/blog";
 
@@ -18,13 +18,20 @@ function BlogContent() {
   const [category, setCategory] = useState<CategorySlug | "all">(categoryFromUrl);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [, forceUpdate] = useState(0);
 
   useEffect(() => {
     setCategory(categoryFromUrl);
   }, [categoryFromUrl]);
 
+  useEffect(() => {
+    const handler = () => forceUpdate((n) => n + 1);
+    window.addEventListener("blog-local-articles-change", handler);
+    return () => window.removeEventListener("blog-local-articles-change", handler);
+  }, []);
+
   const filtered = useMemo(() => {
-    let list = getArticlesByCategory(category === "all" ? "all" : category);
+    let list = getMergedArticlesByCategory(category === "all" ? "all" : category);
     if (search.trim()) {
       const q = search.trim().toLowerCase();
       list = list.filter((a) => a.title.toLowerCase().includes(q));

@@ -1,6 +1,10 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { CATEGORIES } from "@/types/blog";
 import { getCategoryCount } from "@/data/articles";
+import { getMergedCategoryCount } from "@/data/localArticles";
 
 const categoryCovers: Record<string, string> = {
   tech: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&q=80",
@@ -9,6 +13,9 @@ const categoryCovers: Record<string, string> = {
 };
 
 export default function Home() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <section className="mb-16 text-center">
@@ -17,7 +24,7 @@ export default function Home() {
       </section>
       <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {CATEGORIES.map((cat) => {
-          const count = getCategoryCount(cat.slug);
+          const count = mounted ? getMergedCategoryCount(cat.slug) : getCategoryCount(cat.slug);
           const cover = categoryCovers[cat.slug];
           return (
             <Link
