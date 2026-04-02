@@ -3,8 +3,6 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { CATEGORIES } from "@/types/blog";
-import { getCategoryCount } from "@/data/articles";
-import { getMergedCategoryCount } from "@/data/localArticles";
 
 const categoryCovers: Record<string, string> = {
   tech: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&q=80",
@@ -13,18 +11,36 @@ const categoryCovers: Record<string, string> = {
 };
 
 export default function Home() {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const [counts, setCounts] = useState<Record<string, number>>({});
+
+  useEffect(() => {
+    async function fetchCounts() {
+      const newCounts: Record<string, number> = {};
+      for (const cat of CATEGORIES) {
+        try {
+          const res = await fetch(`/api/articles?category=${cat.slug}`);
+          if (res.ok) {
+            const data = await res.json();
+            newCounts[cat.slug] = data.length;
+          }
+        } catch {
+          newCounts[cat.slug] = 0;
+        }
+      }
+      setCounts(newCounts);
+    }
+    fetchCounts();
+  }, []);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
       <section className="mb-16 text-center">
         <h1 className="text-3xl font-bold text-[var(--foreground)] sm:text-4xl">欢迎来到我的博客</h1>
-        <p className="mt-3 text-[var(--muted)]">技术、资讯与生活，记录与分享</p>
+        <p className="mt-3 text-[var(--muted)]">技术、资讯与生活,记录与分享</p>
       </section>
       <section className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {CATEGORIES.map((cat) => {
-          const count = mounted ? getMergedCategoryCount(cat.slug) : getCategoryCount(cat.slug);
+          const count = counts[cat.slug] ?? 0;
           const cover = categoryCovers[cat.slug];
           return (
             <Link

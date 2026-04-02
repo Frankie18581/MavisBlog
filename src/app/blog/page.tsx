@@ -5,9 +5,8 @@ import { useMemo, useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { zhCN } from "date-fns/locale";
-import { getMergedArticlesByCategory } from "@/data/localArticles";
 import { CATEGORIES } from "@/types/blog";
-import type { CategorySlug } from "@/types/blog";
+import type { Article, CategorySlug } from "@/types/blog";
 
 const PAGE_SIZE = 6;
 
@@ -18,26 +17,37 @@ function BlogContent() {
   const [category, setCategory] = useState<CategorySlug | "all">(categoryFromUrl);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [, forceUpdate] = useState(0);
+  const [articles, setArticles] = useState<Article[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setCategory(categoryFromUrl);
   }, [categoryFromUrl]);
 
   useEffect(() => {
-    const handler = () => forceUpdate((n) => n + 1);
-    window.addEventListener("blog-local-articles-change", handler);
-    return () => window.removeEventListener("blog-local-articles-change", handler);
-  }, []);
+    async function fetchArticles() {
+      setLoading(true);
+      try {
+        const params = category !== "all" ? `?category=${category}` : "";
+        const res = await fetch(`/api/articles${params}`);
+        if (res.ok) {
+          const data = await res.json();
+          setArticles(data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch articles:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchArticles();
+  }, [category]);
 
   const filtered = useMemo(() => {
-    let list = getMergedArticlesByCategory(category === "all" ? "all" : category);
-    if (search.trim()) {
-      const q = search.trim().toLowerCase();
-      list = list.filter((a) => a.title.toLowerCase().includes(q));
-    }
-    return list;
-  }, [category, search]);
+    if (!search.trim()) return articles;
+    const q = search.trim().toLowerCase();
+    return articles.filter((a) => a.title.toLowerCase().includes(q));
+  }, [articles, search]);
 
   const totalPages = Math.ceil(filtered.length / PAGE_SIZE) || 1;
   const currentPage = Math.min(page, totalPages);
@@ -91,59 +101,68 @@ function BlogContent() {
         </div>
       </div>
 
-      <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {paginated.map((article) => (
-          <li key={article.id}>
-            <Link
-              href={`/blog/${article.id}`}
-              className="block overflow-hidden rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] transition-all hover:border-[var(--accent)] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
-            >
-              <div className="aspect-[16/10] w-full overflow-hidden bg-[var(--muted-bg)]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={article.coverImage}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div className="p-4">
-                <time className="text-xs text-[var(--muted)]">
-                  {format(new Date(article.createdAt), "yyyy年M月d日", { locale: zhCN })}
-                </time>
-                <p className="mt-1 text-xs text-[var(--muted)]">{article.location}</p>
-                <h2 className="mt-2 font-semibold text-[var(--foreground)] line-clamp-2">{article.title}</h2>
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {loading ? (
+        <p className="py-12 text-center text-[var(--muted)]">加载中...</p>
+      ) : (
+        <>
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {paginated.map((article) => {
+              const tags = article.tags ? JSON.parse(article.tags as unknown as string) : [];
+              return (
+              <li key={article.id}>
+                <Link
+                  href={`/blog/${article.id}`}
+                  className="block overflow-hidden rounded-xl border border-[var(--card-border)] bg-[var(--card-bg)] transition-all hover:border-[var(--accent)] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+                >
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-[var(--muted-bg)]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={article.coverImage}
+                      alt=""
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="p-4">
+                    <time className="text-xs text-[var(--muted)]">
+                      {format(new Date(article.createdAt), "yyyy年M月d日", { locale: zhCN })}
+                    </time>
+                    <p className="mt-1 text-xs text-[var(--muted)]">{article.location}</p>
+                    <h2 className="mt-2 font-semibold text-[var(--foreground)] line-clamp-2">{article.title}</h2>
+                  </div>
+                </Link>
+              </li>
+              );
+            })}
+          </ul>
 
-      {filtered.length === 0 && (
-        <p className="py-12 text-center text-[var(--muted)]">暂无文章</p>
-      )}
+          {filtered.length === 0 && (
+            <p className="py-12 text-center text-[var(--muted)]">暂无文章</p>
+          )}
 
-      {totalPages > 1 && (
-        <nav className="mt-10 flex justify-center gap-2" aria-label="分页">
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={currentPage <= 1}
-            className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] px-4 py-2 text-sm font-medium text-[var(--foreground)] disabled:opacity-50 hover:enabled:bg-[var(--muted-bg)]"
-          >
-            上一页
-          </button>
-          <span className="flex items-center px-4 text-sm text-[var(--muted)]">
-            第 {currentPage} / {totalPages} 页
-          </span>
-          <button
-            type="button"
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            disabled={currentPage >= totalPages}
-            className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] px-4 py-2 text-sm font-medium text-[var(--foreground)] disabled:opacity-50 hover:enabled:bg-[var(--muted-bg)]"
-          >
-            下一页
-          </button>
-        </nav>
+          {totalPages > 1 && (
+            <nav className="mt-10 flex justify-center gap-2" aria-label="分页">
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage <= 1}
+                className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] px-4 py-2 text-sm font-medium text-[var(--foreground)] disabled:opacity-50 hover:enabled:bg-[var(--muted-bg)]"
+              >
+                上一页
+              </button>
+              <span className="flex items-center px-4 text-sm text-[var(--muted)]">
+                第 {currentPage} / {totalPages} 页
+              </span>
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                disabled={currentPage >= totalPages}
+                className="rounded-lg border border-[var(--card-border)] bg-[var(--card-bg)] px-4 py-2 text-sm font-medium text-[var(--foreground)] disabled:opacity-50 hover:enabled:bg-[var(--muted-bg)]"
+              >
+                下一页
+              </button>
+            </nav>
+          )}
+        </>
       )}
     </div>
   );

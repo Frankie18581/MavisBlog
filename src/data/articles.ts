@@ -1,53 +1,6 @@
 import type { Article } from "@/types/blog";
 
-export const articles: Article[] = [
-  {
-    id: "1",
-    title: "Next.js 16 与 React 19 实践指南",
-    category: "tech",
-    coverImage: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&q=80",
-    createdAt: "2025-02-10T10:00:00Z",
-    location: "北京",
-    tags: ["Next.js", "React", "前端"],
-    content: `# Next.js 16 与 React 19 实践指南
-
-本文介绍如何在 Next.js 16 中充分利用 React 19 的新特性。
-
-## 核心特性
-
-- **服务端组件**：默认采用 RSC，减少客户端 JS
-- **Server Actions**：在服务端安全处理表单与数据变更
-- **流式渲染**：提升首屏与导航体验
-
-## 示例代码
-
-\`\`\`tsx
-// app/page.tsx
-export default function Page() {
-  return <h1>Hello Next.js 16</h1>;
-}
-\`\`\`
-
-## 小结
-
-Next.js 16 与 React 19 的组合为全栈应用提供了更简洁的开发体验。`,
-  },
-  {
-    id: "2",
-    title: "TypeScript 5 类型体操入门",
-    category: "tech",
-    coverImage: "https://images.unsplash.com/photo-1516116216624-53e697fedbea?w=800&q=80",
-    createdAt: "2025-02-09T14:30:00Z",
-    location: "上海",
-    tags: ["TypeScript", "类型系统"],
-    content: `# TypeScript 5 类型体操入门
-
-类型体操能让你用类型系统表达复杂约束，提升代码安全性。
-
-## 常用工具类型
-
-- \`Pick<T, K>\`：选取部分属性
-- \`Omit<T, K>\`：排除部分属性
+export const articles: Article[] = [];
 - \`Partial<T>\`：全部变为可选
 
 ## 条件类型示例

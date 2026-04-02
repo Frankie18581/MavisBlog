@@ -1,9 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import type { Article } from "@/types/blog";
 import type { CategorySlug } from "@/types/blog";
-import { addLocalArticle } from "@/data/localArticles";
 
 const ADMIN_PASSWORD = "tong.2006blog";
 
@@ -73,21 +71,26 @@ export function AdminUploadModal({ open, onClose, onSuccess }: AdminUploadModalP
     const finalTitle = title.trim() || parseTitleFromMarkdown(fileContent);
     setSubmitting(true);
     try {
-      const dateStr = new Date(createdAt).toISOString();
-      const id = `local-${Date.now()}`;
-      const article: Article = {
-        id,
-        title: finalTitle,
-        category,
-        coverImage: coverImage.trim() || "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=800&q=80",
-        createdAt: dateStr,
-        location: location.trim() || "—",
-        content: fileContent,
-      };
-      addLocalArticle(article);
+      const res = await fetch("/api/articles", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: finalTitle,
+          category,
+          coverImage: coverImage.trim() || undefined,
+          location: location.trim() || undefined,
+          content: fileContent,
+          createdAt: new Date(createdAt).toISOString(),
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "上传失败");
+      }
+      const article = await res.json();
       onSuccess?.();
       handleClose();
-      if (typeof window !== "undefined") window.location.href = `/blog/${id}`;
+      if (typeof window !== "undefined") window.location.href = `/blog/${article.id}`;
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "提交失败");
     } finally {
