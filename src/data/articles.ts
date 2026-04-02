@@ -1,13 +1,6 @@
 import type { Article } from "@/types/blog";
 
 export const articles: Article[] = [];
-- \`Partial<T>\`：全部变为可选
-
-## 条件类型示例
-
-\`\`\`ts
-type IsString<T> = T extends string ? true : false;
-type A = IsString<"hello">; // true
 \`\`\`
 
 掌握这些技巧，能让你的类型定义更加精准。`,
