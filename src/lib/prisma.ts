@@ -2,34 +2,43 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 
+declare global {
+  var prisma: PrismaClient | undefined;
+}
+
 let prisma: PrismaClient;
 
-if (process.env.NODE_ENV === "production") {
+function getPrismaClient() {
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL environment variable is not set");
+  }
+
   const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
   });
   const adapter = new PrismaPg(pool);
-  prisma = new PrismaClient({
+  
+  return new PrismaClient({
     adapter,
     errorFormat: "pretty",
-  });
-} else {
-  // In development, keep a singleton to avoid exhausting database connections
-  if (!global.prisma) {
-    const pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
-    });
-    const adapter = new PrismaPg(pool);
-    global.prisma = new PrismaClient({
-      adapter,
-      errorFormat: "pretty",
-    });
-  }
-  prisma = global.prisma;
+  }) as PrismaClient;
 }
 
-declare global {
-  var prisma: PrismaClient | undefined;
+function initPrisma() {
+  if (process.env.NODE_ENV === "production") {
+    if (!global.prisma) {
+      global.prisma = getPrismaClient();
+    }
+    return global.prisma;
+  } else {
+    // In development, keep a singleton to avoid exhausting database connections
+    if (!global.prisma) {
+      global.prisma = getPrismaClient();
+    }
+    return global.prisma;
+  }
 }
+
+prisma = initPrisma() || getPrismaClient();
 
 export { prisma };

@@ -48,7 +48,11 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json(article, { status: 201 });
   } catch (err) {
-    console.error("POST /api/articles error:", err);
-    return NextResponse.json({ error: "创建失败" }, { status: 500 });
+    const errorMessage = err instanceof Error ? err.message : String(err);
+    console.error("POST /api/articles error:", errorMessage);
+    return NextResponse.json(
+      { error: "创建失败", details: errorMessage },
+      { status: 500 }
+    );
   }
 }
