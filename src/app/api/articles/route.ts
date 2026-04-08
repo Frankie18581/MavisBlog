@@ -32,6 +32,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const createdAtDate = createdAt ? new Date(createdAt) : undefined;
+    const validCreatedAt =
+      createdAtDate && !Number.isNaN(createdAtDate.getTime())
+        ? createdAtDate
+        : undefined;
+
     const article = await prisma.article.create({
       data: {
         title,
@@ -42,7 +48,7 @@ export async function POST(request: NextRequest) {
         location: location || "—",
         content,
         tags: tags ? JSON.stringify(tags) : null,
-        createdAt: createdAt ? new Date(createdAt) : undefined,
+        createdAt: validCreatedAt,
       },
     });
 

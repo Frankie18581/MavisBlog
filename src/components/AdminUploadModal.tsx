@@ -118,7 +118,7 @@ export function AdminUploadModal({ open, onClose, onSuccess }: AdminUploadModalP
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
       <div className="absolute inset-0 bg-black/60" onClick={handleClose} aria-hidden />
-      <div className="relative w-full max-w-lg rounded-2xl border border-[var(--card-border)] bg-[var(--card-bg)] shadow-xl">
+      <div className="relative w-full max-w-lg max-h-[calc(100vh-4rem)] overflow-y-auto rounded-2xl border border-[var(--card-border)] bg-[var(--card-bg)] shadow-xl">
         <div className="flex items-center justify-between border-b border-[var(--card-border)] px-6 py-4">
           <h2 id="admin-modal-title" className="text-lg font-semibold text-[var(--foreground)]">
             {step === "password" ? "管理员验证" : "添加文章"}
