@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MavisBlog
+
+> A full-stack personal blog built with Next.js 16 + Prisma + PostgreSQL, featuring MDX-based content and dark mode.
+
+## Features
+
+- 📝 **MDX Blog Posts**: Write posts in Markdown with embedded React components
+- 🗂️ **Category System**: tech / news / life with cover images
+- 🔍 **Article API**: RESTful API routes for article CRUD
+- 🎨 **Dark Mode**: next-themes integration
+- 💾 **PostgreSQL + Prisma**: Type-safe database with Prisma ORM
+- 🚀 **Vercel Ready**: Optimized for Vercel deployment
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Framework** | Next.js 16 (App Router) |
+| **Database** | PostgreSQL + Prisma 7 |
+| **Content** | MDX + gray-matter |
+| **Styling** | Tailwind CSS 4 |
+| **Code Highlight** | highlight.js |
+| **Theme** | next-themes (dark/light) |
+| **Deploy** | Vercel |
+
+## Project Structure
+
+```
+MavisBlog/
+├── src/app/
+│   ├── page.tsx              # Home page with category grid
+│   ├── blog/[id]/page.tsx    # Individual article pages
+│   ├── api/articles/         # Article CRUD API routes
+│   └── about/page.tsx        # About page
+├── prisma/
+│   ├── schema.prisma         # Article model with tags
+│   └── seed.ts               # Database seed script
+└── public/                   # Static assets
+```
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
+npx prisma generate
+npx prisma db push
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## License
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT
