@@ -25,7 +25,7 @@
 
 ## Project Structure
 
-```
+```text
 MavisBlog/
 ├── src/app/
 │   ├── page.tsx              # Home page with category grid
@@ -38,16 +38,72 @@ MavisBlog/
 └── public/                   # Static assets
 ```
 
+## Environment Variables
+
+Create a `.env` file locally, or set the same variable in your deployment platform:
+
+```bash
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require"
+```
+
+See `.env.example` for the expected format.
+
 ## Getting Started
 
 ```bash
 npm install
-npx prisma generate
-npx prisma db push
+cp .env.example .env
+npm run db:setup
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+If you do not want to seed demo articles, run this instead of `npm run db:setup`:
+
+```bash
+npm run db:generate
+npm run db:push
+```
+
+## Available Scripts
+
+| Command | Description |
+|---------|-------------|
+| `npm run dev` | Start the local development server |
+| `npm run build` | Generate Prisma Client and build the Next.js app |
+| `npm run start` | Start the production server after building |
+| `npm run db:generate` | Generate Prisma Client |
+| `npm run db:push` | Push the Prisma schema to PostgreSQL |
+| `npm run db:seed` | Seed demo articles into the database |
+| `npm run db:setup` | Generate Prisma Client, push schema, and seed data |
+
+## Deploy to Vercel
+
+1. Create a PostgreSQL database. Neon, Supabase, or Vercel Postgres all work.
+2. Copy the database connection string.
+3. Import this repository into Vercel.
+4. Add `DATABASE_URL` in **Project Settings → Environment Variables**.
+5. Keep the default Vercel commands:
+   - Install Command: `npm install`
+   - Build Command: `npm run build`
+   - Output Directory: Next.js default
+6. Deploy the project.
+7. Initialize the production database once:
+
+```bash
+npm install
+DATABASE_URL="your-production-database-url" npm run db:setup
+```
+
+On Windows PowerShell, use:
+
+```powershell
+$env:DATABASE_URL="your-production-database-url"
+npm run db:setup
+```
+
+> Note: `npm run build` only generates Prisma Client and builds the app. It does not mutate the production database. Run `npm run db:push` or `npm run db:setup` intentionally when preparing a new database.
 
 ## License
 
